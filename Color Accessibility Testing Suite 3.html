@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Accessibility Testing Suite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #1557b0;
+            --success: #34a853;
+            --warning: #fbbc04;
+            --error: #ea4335;
+            --surface: #ffffff;
+            --surface-variant: #f8f9fa;
+            --on-surface: #202124;
+            --on-surface-variant: #5f6368;
+            --border: #dadce0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+            --shadow-elevated: 0 4px 6px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: var(--on-surface);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            padding: 1.5rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(45deg, var(--primary), var(--success));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .panel {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--shadow-elevated);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .panel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--on-surface);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--on-surface);
+        }
+
+        .color-input-wrapper {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .color-input {
+            width: 60px;
+            height: 40px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .color-input:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .hex-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            font-family: 'Courier New', monospace;
+        }
+
+        .hex-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-elevated);
+        }
+
+        .btn-secondary {
+            background: var(--surface-variant);
+            color: var(--on-surface);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+            border-color: var(--primary);
+        }
+
+        .results-section {
+            margin-top: 2rem;
+        }
+
+        .contrast-result {
+            background: var(--surface-variant);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .contrast-ratio {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--on-surface);
+            margin-bottom: 0.5rem;
+        }
+
+        .compliance-badges {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .badge-pass {
+            background: #e8f5e8;
+            color: var(--success);
+        }
+
+        .badge-fail {
+            background: #fce8e6;
+            color: var(--error);
+        }
+
+        .preview-section {
+            margin-top: 1.5rem;
+        }
+
+        .color-preview {
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-size: 1.125rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .color-preview:hover {
+            border-color: var(--primary);
+        }
+
+        .simulation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .simulation-item {
+            text-align: center;
+        }
+
+        .simulation-preview {
+            width: 100%;
+            height: 80px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            border: 2px solid var(--border);
+            transition: all 0.2s ease;
+        }
+
+        .simulation-preview:hover {
+            transform: scale(1.02);
+            border-color: var(--primary);
+        }
+
+        .simulation-label {
+            font-size: 0.875rem;
+            color: var(--on-surface-variant);
+            font-weight: 500;
+        }
+
+        .suggestions-list {
+            background: var(--surface-variant);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+            background: var(--surface);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .suggestion-item:hover {
+            border-color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .suggestion-color {
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            border: 2px solid var(--border);
+        }
+
+        .suggestion-details {
+            flex: 1;
+        }
+
+        .suggestion-hex {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: var(--on-surface);
+        }
+
+        .suggestion-ratio {
+            font-size: 0.875rem;
+            color: var(--on-surface-variant);
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            color: var(--on-surface-variant);
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            font-weight: 500;
+        }
+
+        .tab:hover {
+            color: var(--primary);
+            background: var(--surface-variant);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .export-section {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: var(--surface-variant);
+            border-radius: 8px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--on-surface-variant);
+            margin-top: 0.25rem;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding: 0 1rem;
+            }
+            
+            .header-content {
+                padding: 0 1rem;
+            }
+            
+            .simulation-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">A11Y</div>
+                Color Accessibility Testing Suite
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Color Input Panel -->
+        <div class="panel">
+            <h2 class="panel-title">
+                🎨 Color Configuration
+            </h2>
+            
+            <div class="input-group">
+                <label class="input-label">Background Color</label>
+                <div class="color-input-wrapper">
+                    <input type="color" id="bgColor" class="color-input" value="#ffffff">
+                    <input type="text" id="bgHex" class="hex-input" value="#ffffff" placeholder="#ffffff">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Text Color</label>
+                <div class="color-input-wrapper">
+                    <input type="color" id="textColor" class="color-input" value="#000000">
+                    <input type="text" id="textHex" class="hex-input" value="#000000" placeholder="#000000">
+                </div>
+            </div>
+
+            <button class="btn" onclick="analyzeColors()">
+                <span>🔍</span> Analyze Accessibility
+            </button>
+            
+            <button class="btn btn-secondary" onclick="generateRandomColors()" style="margin-left: 0.5rem;">
+                <span>🎲</span> Random Colors
+            </button>
+
+            <div class="preview-section">
+                <h3>Live Preview</h3>
+                <div id="colorPreview" class="color-preview">
+                    Sample text for accessibility testing
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="panel">
+            <h2 class="panel-title">
+                📊 Accessibility Analysis
+            </h2>
+            
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('contrast')">Contrast</button>
+                <button class="tab" onclick="switchTab('simulation')">Color Blind</button>
+                <button class="tab" onclick="switchTab('suggestions')">Suggestions</button>
+            </div>
+
+            <div id="contrast-tab" class="tab-content active">
+                <div id="contrastResults" class="results-section">
+                    <p style="color: var(--on-surface-variant); text-align: center; padding: 2rem;">
+                        Select colors and click "Analyze Accessibility" to see results
+                    </p>
+                </div>
+            </div>
+
+            <div id="simulation-tab" class="tab-content">
+                <div id="colorBlindResults" class="results-section">
+                    <h3>Color Vision Simulation</h3>
+                    <div id="simulationGrid" class="simulation-grid">
+                        <!-- Simulations will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="suggestions-tab" class="tab-content">
+                <div id="suggestionsResults" class="results-section">
+                    <h3>WCAG Compliant Alternatives</h3>
+                    <div id="suggestionsList" class="suggestions-list">
+                        <p style="color: var(--on-surface-variant); text-align: center;">
+                            Analyze colors to see compliant alternatives
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Features Panel -->
+        <div class="panel full-width">
+            <h2 class="panel-title">
+                ⚡ Advanced Features
+            </h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                <div>
+                    <h3>Batch Testing</h3>
+                    <textarea id="batchColors" placeholder="Enter color pairs (one per line):&#10;#ffffff,#000000&#10;#f0f0f0,#333333" 
+                              style="width: 100%; height: 100px; padding: 0.75rem; border: 2px solid var(--border); border-radius: 8px; resize: vertical;"></textarea>
+                    <button class="btn" onclick="batchTest()" style="margin-top: 0.5rem;">
+                        <span>⚡</span> Batch Test
+                    </button>
+                </div>
+                
+                <div>
+                    <h3>Color Statistics</h3>
+                    <div id="statsGrid" class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalTests">0</div>
+                            <div class="stat-label">Tests Run</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="passedTests">0</div>
+                            <div class="stat-label">WCAG AA Passed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="avgContrast">0</div>
+                            <div class="stat-label">Avg Contrast</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="export-section">
+                <h3>Export Results</h3>
+                <button class="btn" onclick="exportToPDF()">
+                    <span>📄</span> Export PDF Report
+                </button>
+                <button class="btn btn-secondary" onclick="exportToJSON()" style="margin-left: 0.5rem;">
+                    <span>💾</span> Export JSON Data
+                </button>
+                <button class="btn btn-secondary" onclick="copyShareableLink()" style="margin-left: 0.5rem;">
+                    <span>🔗</span> Copy Shareable Link
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let testHistory = [];
+        let currentAnalysis = null;
+
+        // Color vision simulation matrices
+        const colorBlindMatrices = {
+            normal: [1, 0, 0, 0, 1, 0, 0, 0, 1],
+            protanopia: [0.567, 0.433, 0, 0.558, 0.442, 0, 0, 0.242, 0.758],
+            deuteranopia: [0.625, 0.375, 0, 0.7, 0.3, 0, 0, 0.3, 0.7],
+            tritanopia: [0.95, 0.05, 0, 0, 0.433, 0.567, 0, 0.475, 0.525],
+            protanomaly: [0.817, 0.183, 0, 0.333, 0.667, 0, 0, 0.125, 0.875],
+            deuteranomaly: [0.8, 0.2, 0, 0.258, 0.742, 0, 0, 0.142, 0.858],
+            tritanomaly: [0.967, 0.033, 0, 0, 0.733, 0.267, 0, 0.183, 0.817],
+            achromatopsia: [0.299, 0.587, 0.114, 0.299, 0.587, 0.114, 0.299, 0.587, 0.114]
+        };
+
+        // Initialize the application
+        function init() {
+            setupEventListeners();
+            updatePreview();
+            loadPresets();
+        }
+
+        function setupEventListeners() {
+            document.getElementById('bgColor').addEventListener('input', (e) => {
+                document.getElementById('bgHex').value = e.target.value;
+                updatePreview();
+            });
+
+            document.getElementById('textColor').addEventListener('input', (e) => {
+                document.getElementById('textHex').value = e.target.value;
+                updatePreview();
+            });
+
+            document.getElementById('bgHex').addEventListener('input', (e) => {
+                if (isValidHex(e.target.value)) {
+                    document.getElementById('bgColor').value = e.target.value;
+                    updatePreview();
+                }
+            });
+
+            document.getElementById('textHex').addEventListener('input', (e) => {
+                if (isValidHex(e.target.value)) {
+                    document.getElementById('textColor').value = e.target.value;
+                    updatePreview();
+                }
+            });
+
+            // Auto-analyze on color change
+            let timeout;
+            ['bgColor', 'textColor', 'bgHex', 'textHex'].forEach(id => {
+                document.getElementById(id).addEventListener('input', () => {
+                    clearTimeout(timeout);
+                    timeout = setTimeout(analyzeColors, 500);
+                });
+            });
+        }
+
+        function isValidHex(hex) {
+            return /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(hex);
+        }
+
+        function updatePreview() {
+            const bgColor = document.getElementById('bgColor').value;
+            const textColor = document.getElementById('textColor').value;
+            const preview = document.getElementById('colorPreview');
+            
+            preview.style.backgroundColor = bgColor;
+            preview.style.color = textColor;
+        }
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function rgbToHex(r, g, b) {
+            return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+        }
+
+        function getLuminance(rgb) {
+            const { r, g, b } = rgb;
+            const [rs, gs, bs] = [r, g, b].map(c => {
+                c = c / 255;
+                return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+            });
+            return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+        }
+
+        function getContrastRatio(color1, color2) {
+            const lum1 = getLuminance(hexToRgb(color1));
+            const lum2 = getLuminance(hexToRgb(color2));
+            const brightest = Math.max(lum1, lum2);
+            const darkest = Math.min(lum1, lum2);
+            return (brightest + 0.05) / (darkest + 0.05);
+        }
+
+        function analyzeColors() {
+            const bgColor = document.getElementById('bgColor').value;
+            const textColor = document.getElementById('textColor').value;
+            
+            const contrast = getContrastRatio(bgColor, textColor);
+            const analysis = {
+                bgColor,
+                textColor,
+                contrast,
+                wcagAA: contrast >= 4.5,
+                wcagAAA: contrast >= 7,
+                wcagAALarge: contrast >= 3,
+                timestamp: new Date().toISOString()
+            };
+
+            currentAnalysis = analysis;
+            testHistory.push(analysis);
+            updateStats();
+            displayResults(analysis);
+            generateColorBlindSimulations();
+            generateSuggestions();
+        }
+
+        function displayResults(analysis) {
+            const container = document.getElementById('contrastResults');
+            
+            container.innerHTML = `
+                <div class="contrast-result fade-in">
+                    <div class="contrast-ratio">${analysis.contrast.toFixed(2)}:1</div>
+                    <div class="compliance-badges">
+                        <span class="badge ${analysis.wcagAA ? 'badge-pass' : 'badge-fail'}">
+                            ${analysis.wcagAA ? '✓' : '✗'} WCAG AA (4.5:1)
+                        </span>
+                        <span class="badge ${analysis.wcagAAA ? 'badge-pass' : 'badge-fail'}">
+                            ${analysis.wcagAAA ? '✓' : '✗'} WCAG AAA (7:1)
+                        </span>
+                        <span class="badge ${analysis.wcagAALarge ? 'badge-pass' : 'badge-fail'}">
+                            ${analysis.wcagAALarge ? '✓' : '✗'} Large Text (3:1)
+                        </span>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <strong>Accessibility Rating:</strong> 
+                        <span style="color: ${analysis.wcagAAA ? 'var(--success)' : analysis.wcagAA ? 'var(--warning)' : 'var(--error)'};">
+                            ${analysis.wcagAAA ? 'Excellent' : analysis.wcagAA ? 'Good' : 'Poor'}
+                        </span>
+                    </div>
+                    <div style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--on-surface-variant);">
+                        ${getAccessibilityRecommendation(analysis)}
+                    </div>
+                </div>
+            `;
+        }
+
+        function getAccessibilityRecommendation(analysis) {
+            if (analysis.wcagAAA) {
+                return "Perfect! This color combination meets the highest accessibility standards.";
+            } else if (analysis.wcagAA) {
+                return "Good accessibility. Consider increasing contrast for better readability.";
+            } else if (analysis.wcagAALarge) {
+                return "Suitable for large text only. Increase contrast for normal text.";
+            } else {
+                return "Poor accessibility. This combination may be difficult to read for many users.";
+            }
+        }
+
+        function generateColorBlindSimulations() {
+            const bgColor = document.getElementById('bgColor').value;
+            const textColor = document.getElementById('textColor').value;
+            const container = document.getElementById('simulationGrid');
+            
+            container.innerHTML = '';
+            
+            Object.entries(colorBlindMatrices).forEach(([type, matrix]) => {
+                const simulatedBg = simulateColorBlindness(bgColor, matrix);
+                const simulatedText = simulateColorBlindness(textColor, matrix);
+                
+                const item = document.createElement('div');
+                item.className = 'simulation-item';
+                item.innerHTML = `
+                    <div class="simulation-preview" style="background-color: ${simulatedBg}; color: ${simulatedText};">
+                        Sample Text
+                    </div>
+                    <div class="simulation-label">${formatSimulationName(type)}</div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function simulateColorBlindness(hex, matrix) {
+            const rgb = hexToRgb(hex);
+            if (!rgb) return hex;
+            
+            const { r, g, b } = rgb;
+            const newR = Math.round(Math.max(0, Math.min(255, r * matrix[0] + g * matrix[1] + b * matrix[2])));
+            const newG = Math.round(Math.max(0, Math.min(255, r * matrix[3] + g * matrix[4] + b * matrix[5])));
+            const newB = Math.round(Math.max(0, Math.min(255, r * matrix[6] + g * matrix[7] + b * matrix[8])));
+            
+            return rgbToHex(newR, newG, newB);
+        }
+
+        function formatSimulationName(type) {
+            const names = {
+                normal: 'Normal Vision',
+                protanopia: 'Protanopia',
+                deuteranopia: 'Deuteranopia',
+                tritanopia: 'Tritanopia',
+                protanomaly: 'Protanomaly',
+                deuteranomaly: 'Deuteranomaly',
+                tritanomaly: 'Tritanomaly',
+                achromatopsia: 'Achromatopsia'
+            };
+            return names[type] || type;
+        }
+
+        function generateSuggestions() {
+            if (!currentAnalysis) return;
+            
+            const bgColor = currentAnalysis.bgColor;
+            const textColor = currentAnalysis.textColor;
+            const container = document.getElementById('suggestionsList');
+            
+            const suggestions = [];
+            
+            // Generate darker text alternatives
+            for (let i = 0; i <= 255; i += 15) {
+                const testColor = rgbToHex(i, i, i);
+                const contrast = getContrastRatio(bgColor, testColor);
+                if (contrast >= 4.5) {
+                    suggestions.push({
+                        color: testColor,
+                        contrast: contrast,
+                        type: 'text'
+                    });
+                }
+            }
+            
+            // Generate background alternatives
+            const textRgb = hexToRgb(textColor);
+            for (let i = 0; i <= 255; i += 20) {
+                const testBg = rgbToHex(i, i, i);
+                const contrast = getContrastRatio(testBg, textColor);
+                if (contrast >= 4.5) {
+                    suggestions.push({
+                        color: testBg,
+                        contrast: contrast,
+                        type: 'background'
+                    });
+                }
+            }
+            
+            // Sort by contrast ratio and take top suggestions
+            suggestions.sort((a, b) => b.contrast - a.contrast);
+            const topSuggestions = suggestions.slice(0, 8);
+            
+            container.innerHTML = topSuggestions.map(suggestion => `
+                <div class="suggestion-item" onclick="applySuggestion('${suggestion.color}', '${suggestion.type}')">
+                    <div class="suggestion-color" style="background-color: ${suggestion.color};"></div>
+                    <div class="suggestion-details">
+                        <div class="suggestion-hex">${suggestion.color}</div>
+                        <div class="suggestion-ratio">Contrast: ${suggestion.contrast.toFixed(2)}:1 (${suggestion.type})</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function applySuggestion(color, type) {
+            if (type === 'background') {
+                document.getElementById('bgColor').value = color;
+                document.getElementById('bgHex').value = color;
+            } else {
+                document.getElementById('textColor').value = color;
+                document.getElementById('textHex').value = color;
+            }
+            updatePreview();
+            analyzeColors();
+        }
+
+        function generateRandomColors() {
+            const randomHex = () => '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+            
+            document.getElementById('bgColor').value = randomHex();
+            document.getElementById('bgHex').value = document.getElementById('bgColor').value;
+            document.getElementById('textColor').value = randomHex();
+            document.getElementById('textHex').value = document.getElementById('textColor').value;
+            
+            updatePreview();
+            analyzeColors();
+        }
+
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+
+        function batchTest() {
+            const input = document.getElementById('batchColors').value;
+            const lines = input.split('\n').filter(line => line.trim());
+            const results = [];
+            
+            lines.forEach(line => {
+                const colors = line.split(',').map(c => c.trim());
+                if (colors.length === 2 && isValidHex(colors[0]) && isValidHex(colors[1])) {
+                    const contrast = getContrastRatio(colors[0], colors[1]);
+                    results.push({
+                        bg: colors[0],
+                        text: colors[1],
+                        contrast: contrast,
+                        wcagAA: contrast >= 4.5
+                    });
+                }
+            });
+            
+            // Display batch results
+            const resultsHTML = results.map(result => `
+                <div class="contrast-result" style="margin-bottom: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                        <div style="width: 30px; height: 30px; background: ${result.bg}; border: 2px solid var(--border); border-radius: 4px;"></div>
+                        <div style="width: 30px; height: 30px; background: ${result.text}; border: 2px solid var(--border); border-radius: 4px;"></div>
+                        <div>
+                            <div style="font-weight: 600;">${result.contrast.toFixed(2)}:1</div>
+                            <div style="font-size: 0.875rem; color: var(--on-surface-variant);">${result.bg} / ${result.text}</div>
+                        </div>
+                    </div>
+                    <span class="badge ${result.wcagAA ? 'badge-pass' : 'badge-fail'}">
+                        ${result.wcagAA ? '✓' : '✗'} WCAG AA
+                    </span>
+                </div>
+            `).join('');
+            
+            document.getElementById('contrastResults').innerHTML = `
+                <h3>Batch Test Results (${results.length} pairs)</h3>
+                ${resultsHTML}
+            `;
+            
+            // Update stats
+            results.forEach(result => {
+                testHistory.push({
+                    bgColor: result.bg,
+                    textColor: result.text,
+                    contrast: result.contrast,
+                    wcagAA: result.wcagAA,
+                    timestamp: new Date().toISOString()
+                });
+            });
+            
+            updateStats();
+        }
+
+        function updateStats() {
+            const totalTests = testHistory.length;
+            const passedTests = testHistory.filter(test => test.wcagAA).length;
+            const avgContrast = totalTests > 0 ? 
+                testHistory.reduce((sum, test) => sum + test.contrast, 0) / totalTests : 0;
+            
+            document.getElementById('totalTests').textContent = totalTests;
+            document.getElementById('passedTests').textContent = passedTests;
+            document.getElementById('avgContrast').textContent = avgContrast.toFixed(1);
+        }
+
+        function exportToPDF() {
+            if (!currentAnalysis) {
+                alert('Please analyze colors first before exporting.');
+                return;
+            }
+            
+            // Create a comprehensive report
+            const reportContent = `
+                Color Accessibility Report
+                Generated: ${new Date().toLocaleString()}
+                
+                Colors Tested:
+                Background: ${currentAnalysis.bgColor}
+                Text: ${currentAnalysis.textColor}
+                
+                Contrast Analysis:
+                Contrast Ratio: ${currentAnalysis.contrast.toFixed(2)}:1
+                WCAG AA (4.5:1): ${currentAnalysis.wcagAA ? 'PASS' : 'FAIL'}
+                WCAG AAA (7:1): ${currentAnalysis.wcagAAA ? 'PASS' : 'FAIL'}
+                Large Text (3:1): ${currentAnalysis.wcagAALarge ? 'PASS' : 'FAIL'}
+                
+                Recommendation:
+                ${getAccessibilityRecommendation(currentAnalysis)}
+                
+                Testing History:
+                Total Tests: ${testHistory.length}
+                Passed WCAG AA: ${testHistory.filter(t => t.wcagAA).length}
+                Average Contrast: ${testHistory.length > 0 ? (testHistory.reduce((sum, test) => sum + test.contrast, 0) / testHistory.length).toFixed(2) : 0}:1
+            `;
+            
+            // Create downloadable text file (PDF generation would require external library)
+            const blob = new Blob([reportContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `accessibility-report-${new Date().toISOString().split('T')[0]}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function exportToJSON() {
+            const data = {
+                currentAnalysis,
+                testHistory,
+                exportDate: new Date().toISOString(),
+                summary: {
+                    totalTests: testHistory.length,
+                    passedTests: testHistory.filter(t => t.wcagAA).length,
+                    averageContrast: testHistory.length > 0 ? 
+                        testHistory.reduce((sum, test) => sum + test.contrast, 0) / testHistory.length : 0
+                }
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `accessibility-data-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function copyShareableLink() {
+            if (!currentAnalysis) {
+                alert('Please analyze colors first before sharing.');
+                return;
+            }
+            
+            const params = new URLSearchParams({
+                bg: currentAnalysis.bgColor,
+                text: currentAnalysis.textColor
+            });
+            
+            const shareableUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+            
+            navigator.clipboard.then(clipboard => {
+                clipboard.writeText(shareableUrl).then(() => {
+                    // Show success feedback
+                    const btn = event.target;
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<span>✓</span> Copied!';
+                    btn.style.background = 'var(--success)';
+                    
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.style.background = '';
+                    }, 2000);
+                });
+            });
+        }
+
+        function loadPresets() {
+            // Load colors from URL parameters if present
+            const params = new URLSearchParams(window.location.search);
+            const bgColor = params.get('bg');
+            const textColor = params.get('text');
+            
+            if (bgColor && textColor && isValidHex(bgColor) && isValidHex(textColor)) {
+                document.getElementById('bgColor').value = bgColor;
+                document.getElementById('bgHex').value = bgColor;
+                document.getElementById('textColor').value = textColor;
+                document.getElementById('textHex').value = textColor;
+                updatePreview();
+                analyzeColors();
+            }
+        }
+
+        // Advanced color manipulation functions
+        function adjustBrightness(hex, percent) {
+            const rgb = hexToRgb(hex);
+            if (!rgb) return hex;
+            
+            const adjust = (color) => {
+                const adjusted = Math.round(color * (100 + percent) / 100);
+                return Math.max(0, Math.min(255, adjusted));
+            };
+            
+            return rgbToHex(adjust(rgb.r), adjust(rgb.g), adjust(rgb.b));
+        }
+
+        function getComplementaryColor(hex) {
+            const rgb = hexToRgb(hex);
+            if (!rgb) return hex;
+            
+            return rgbToHex(255 - rgb.r, 255 - rgb.g, 255 - rgb.b);
+        }
+
+        function generateColorPalette(baseColor) {
+            const palette = [];
+            for (let i = -50; i <= 50; i += 10) {
+                palette.push(adjustBrightness(baseColor, i));
+            }
+            return palette;
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                switch (e.key) {
+                    case 'Enter':
+                        e.preventDefault();
+                        analyzeColors();
+                        break;
+                    case 'r':
+                        e.preventDefault();
+                        generateRandomColors();
+                        break;
+                    case 's':
+                        e.preventDefault();
+                        exportToJSON();
+                        break;
+                }
+            }
+        });
+
+        // Add tooltips for better UX
+        function addTooltips() {
+            const tooltips = {
+                'bgColor': 'Choose background color',
+                'textColor': 'Choose text color',
+                'bgHex': 'Enter hex code for background',
+                'textHex': 'Enter hex code for text'
+            };
+            
+            Object.entries(tooltips).forEach(([id, text]) => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.title = text;
+                }
+            });
+        }
+
+        // Performance monitoring
+        let performanceMetrics = {
+            analysisCount: 0,
+            averageAnalysisTime: 0
+        };
+
+        function measurePerformance(fn, name) {
+            const start = performance.now();
+            const result = fn();
+            const end = performance.now();
+            
+            performanceMetrics.analysisCount++;
+            const currentTime = end - start;
+            performanceMetrics.averageAnalysisTime = 
+                (performanceMetrics.averageAnalysisTime * (performanceMetrics.analysisCount - 1) + currentTime) / 
+                performanceMetrics.analysisCount;
+            
+            console.log(`${name} took ${currentTime.toFixed(2)}ms`);
+            return result;
+        }
+
+        // Enhanced error handling
+        function handleError(error, context) {
+            console.error(`Error in ${context}:`, error);
+            
+            // Show user-friendly error message
+            const errorDiv = document.createElement('div');
+            errorDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--error);
+                color: white;
+                padding: 1rem;
+                border-radius: 8px;
+                box-shadow: var(--shadow-elevated);
+                z-index: 1000;
+                max-width: 300px;
+            `;
+            errorDiv.innerHTML = `
+                <strong>Error:</strong> ${error.message || 'Something went wrong'}
+                <button onclick="this.parentElement.remove()" style="float: right; background: none; border: none; color: white; cursor: pointer;">×</button>
+            `;
+            
+            document.body.appendChild(errorDiv);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (errorDiv.parentElement) {
+                    errorDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // Initialize application with error handling
+        try {
+            init();
+            addTooltips();
+        } catch (error) {
+            handleError(error, 'initialization');
+        }
+
+        // Service Worker for offline functionality (optional enhancement)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                // Service worker registration would go here
+                // This is a placeholder for offline functionality
+            });
+        }
+
+        // Analytics and usage tracking (privacy-conscious)
+        function trackUsage(action, data = {}) {
+            // This would integrate with analytics in a real application
+            console.log('Usage:', action, data);
+        }
+
+        // Wrap main functions with performance monitoring and error handling
+        const originalAnalyzeColors = analyzeColors;
+        analyzeColors = function() {
+            try {
+                measurePerformance(originalAnalyzeColors, 'Color Analysis');
+                trackUsage('analyze_colors', {
+                    bgColor: document.getElementById('bgColor').value,
+                    textColor: document.getElementById('textColor').value
+                });
+            } catch (error) {
+                handleError(error, 'color analysis');
+            }
+        };
+    </script>
+</body>
+</html>
