@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Accessibility Testing Suite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.15);
+        }
+
+        .panel-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .color-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .color-input {
+            width: 60px;
+            height: 40px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .color-input:hover {
+            transform: scale(1.05);
+        }
+
+        .hex-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Consolas', monospace;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .hex-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .quick-colors {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .quick-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .quick-color:hover {
+            transform: scale(1.1);
+        }
+
+        .preview-container {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #e9ecef;
+        }
+
+        .preview-box {
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 500;
+            text-align: center;
+            transition: all 0.3s ease;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .contrast-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .contrast-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .contrast-ratio {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .contrast-grade {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .contrast-standard {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .grade-aaa { color: #28a745; }
+        .grade-aa { color: #17a2b8; }
+        .grade-a { color: #ffc107; }
+        .grade-fail { color: #dc3545; }
+
+        .colorblind-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .colorblind-preview {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .colorblind-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .colorblind-sample {
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .suggestions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .suggestion-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .suggestion-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .suggestion-preview {
+            border-radius: 6px;
+            padding: 12px;
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .suggestion-info {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #5a6fd8;
+        }
+
+        .full-width-panel {
+            grid-column: 1 / -1;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .export-section {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .export-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .wcag-info {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .wcag-title {
+            font-weight: 600;
+            color: #1976d2;
+            margin-bottom: 8px;
+        }
+
+        .slider-container {
+            margin: 15px 0;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .suggestions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 Color Accessibility Testing Suite</h1>
+            <p>Professional-grade tool for testing color contrast, simulating color vision deficiencies, and ensuring WCAG compliance with intelligent recommendations.</p>
+        </div>
+
+        <div class="main-grid">
+            <div class="panel">
+                <h2 class="panel-title">🎯 Color Selection</h2>
+                
+                <div class="input-group">
+                    <label>Background Color</label>
+                    <div class="color-input-wrapper">
+                        <input type="color" id="bgColor" class="color-input" value="#ffffff">
+                        <input type="text" id="bgHex" class="hex-input" value="#ffffff" placeholder="#ffffff">
+                    </div>
+                    <div class="quick-colors" id="bgQuickColors"></div>
+                </div>
+
+                <div class="input-group">
+                    <label>Text Color</label>
+                    <div class="color-input-wrapper">
+                        <input type="color" id="textColor" class="color-input" value="#000000">
+                        <input type="text" id="textHex" class="hex-input" value="#000000" placeholder="#000000">
+                    </div>
+                    <div class="quick-colors" id="textQuickColors"></div>
+                </div>
+
+                <div class="input-group">
+                    <label>Font Size (px)</label>
+                    <div class="slider-container">
+                        <input type="range" id="fontSize" class="slider" min="12" max="48" value="16">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: #666;">
+                            <span>12px</span>
+                            <span id="fontSizeValue">16px</span>
+                            <span>48px</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="preview-container">
+                    <div class="preview-box" id="previewBox">
+                        Sample text with current colors
+                    </div>
+                    <div style="text-align: center; font-size: 0.9rem; color: #666;">
+                        Live Preview • <span id="currentColors">#ffffff on #000000</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2 class="panel-title">📊 Contrast Analysis</h2>
+                
+                <div class="contrast-results" id="contrastResults">
+                    <!-- Dynamic content -->
+                </div>
+
+                <div class="wcag-info">
+                    <div class="wcag-title">WCAG 2.1 Guidelines</div>
+                    <div style="font-size: 0.9rem; color: #555;">
+                        <strong>AA:</strong> 4.5:1 (normal), 3:1 (large text)<br>
+                        <strong>AAA:</strong> 7:1 (normal), 4.5:1 (large text)
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2 class="panel-title">👁️ Color Vision Simulation</h2>
+                
+                <div class="colorblind-grid" id="colorblindGrid">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2 class="panel-title">💡 Smart Suggestions</h2>
+                
+                <div id="suggestions">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+        </div>
+
+        <div class="panel full-width-panel">
+            <h2 class="panel-title">📈 Advanced Metrics</h2>
+            <div class="analysis-grid" id="advancedMetrics">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+
+        <div class="export-section">
+            <button class="export-btn" onclick="exportReport()">📄 Export Report</button>
+            <button class="export-btn" onclick="exportCSS()">🎨 Export CSS</button>
+            <button class="export-btn" onclick="shareColors()">🔗 Share Colors</button>
+        </div>
+    </div>
+
+    <script>
+        class ColorAccessibilityTester {
+            constructor() {
+                this.bgColor = '#ffffff';
+                this.textColor = '#000000';
+                this.fontSize = 16;
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.createQuickColors();
+                this.updateAll();
+            }
+
+            setupEventListeners() {
+                const bgColor = document.getElementById('bgColor');
+                const textColor = document.getElementById('textColor');
+                const bgHex = document.getElementById('bgHex');
+                const textHex = document.getElementById('textHex');
+                const fontSize = document.getElementById('fontSize');
+
+                bgColor.addEventListener('input', (e) => {
+                    this.bgColor = e.target.value;
+                    bgHex.value = e.target.value;
+                    this.updateAll();
+                });
+
+                textColor.addEventListener('input', (e) => {
+                    this.textColor = e.target.value;
+                    textHex.value = e.target.value;
+                    this.updateAll();
+                });
+
+                bgHex.addEventListener('input', (e) => {
+                    if (this.isValidHex(e.target.value)) {
+                        this.bgColor = e.target.value;
+                        bgColor.value = e.target.value;
+                        this.updateAll();
+                    }
+                });
+
+                textHex.addEventListener('input', (e) => {
+                    if (this.isValidHex(e.target.value)) {
+                        this.textColor = e.target.value;
+                        textColor.value = e.target.value;
+                        this.updateAll();
+                    }
+                });
+
+                fontSize.addEventListener('input', (e) => {
+                    this.fontSize = parseInt(e.target.value);
+                    document.getElementById('fontSizeValue').textContent = `${this.fontSize}px`;
+                    this.updateAll();
+                });
+            }
+
+            createQuickColors() {
+                const commonBgs = ['#ffffff', '#f8f9fa', '#e9ecef', '#dee2e6', '#343a40', '#212529', '#000000'];
+                const commonTexts = ['#000000', '#212529', '#495057', '#6c757d', '#ffffff', '#f8f9fa', '#007bff', '#dc3545'];
+
+                this.populateQuickColors('bgQuickColors', commonBgs, 'bg');
+                this.populateQuickColors('textQuickColors', commonTexts, 'text');
+            }
+
+            populateQuickColors(containerId, colors, type) {
+                const container = document.getElementById(containerId);
+                container.innerHTML = '';
+                
+                colors.forEach(color => {
+                    const div = document.createElement('div');
+                    div.className = 'quick-color';
+                    div.style.backgroundColor = color;
+                    div.title = color;
+                    div.addEventListener('click', () => {
+                        if (type === 'bg') {
+                            this.bgColor = color;
+                            document.getElementById('bgColor').value = color;
+                            document.getElementById('bgHex').value = color;
+                        } else {
+                            this.textColor = color;
+                            document.getElementById('textColor').value = color;
+                            document.getElementById('textHex').value = color;
+                        }
+                        this.updateAll();
+                    });
+                    container.appendChild(div);
+                });
+            }
+
+            isValidHex(hex) {
+                return /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(hex);
+            }
+
+            hexToRgb(hex) {
+                const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                return result ? {
+                    r: parseInt(result[1], 16),
+                    g: parseInt(result[2], 16),
+                    b: parseInt(result[3], 16)
+                } : null;
+            }
+
+            rgbToHex(r, g, b) {
+                return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+            }
+
+            getLuminance(hex) {
+                const rgb = this.hexToRgb(hex);
+                const [r, g, b] = [rgb.r, rgb.g, rgb.b].map(c => {
+                    c = c / 255;
+                    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+                });
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            }
+
+            getContrastRatio(hex1, hex2) {
+                const lum1 = this.getLuminance(hex1);
+                const lum2 = this.getLuminance(hex2);
+                const brightest = Math.max(lum1, lum2);
+                const darkest = Math.min(lum1, lum2);
+                return (brightest + 0.05) / (darkest + 0.05);
+            }
+
+            getWCAGGrade(ratio, isLargeText = false) {
+                if (isLargeText) {
+                    if (ratio >= 4.5) return { grade: 'AAA', class: 'grade-aaa' };
+                    if (ratio >= 3) return { grade: 'AA', class: 'grade-aa' };
+                } else {
+                    if (ratio >= 7) return { grade: 'AAA', class: 'grade-aaa' };
+                    if (ratio >= 4.5) return { grade: 'AA', class: 'grade-aa' };
+                }
+                return { grade: 'FAIL', class: 'grade-fail' };
+            }
+
+            simulateColorBlindness(hex, type) {
+                const rgb = this.hexToRgb(hex);
+                let r = rgb.r, g = rgb.g, b = rgb.b;
+
+                switch (type) {
+                    case 'protanopia':
+                        // Red-blind
+                        r = 0.567 * r + 0.433 * g;
+                        g = 0.558 * r + 0.442 * g;
+                        b = 0.242 * g + 0.758 * b;
+                        break;
+                    case 'deuteranopia':
+                        // Green-blind
+                        r = 0.625 * r + 0.375 * g;
+                        g = 0.7 * r + 0.3 * g;
+                        b = 0.3 * g + 0.7 * b;
+                        break;
+                    case 'tritanopia':
+                        // Blue-blind
+                        r = 0.95 * r + 0.05 * g;
+                        g = 0.433 * g + 0.567 * b;
+                        b = 0.475 * g + 0.525 * b;
+                        break;
+                    case 'achromatopsia':
+                        // Complete color blindness
+                        const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+                        r = g = b = gray;
+                        break;
+                }
+
+                return this.rgbToHex(
+                    Math.round(Math.max(0, Math.min(255, r))),
+                    Math.round(Math.max(0, Math.min(255, g))),
+                    Math.round(Math.max(0, Math.min(255, b)))
+                );
+            }
+
+            generateAccessibleAlternatives() {
+                const currentRatio = this.getContrastRatio(this.bgColor, this.textColor);
+                const suggestions = [];
+
+                // If current combination is not accessible, suggest improvements
+                if (currentRatio < 4.5) {
+                    // Lighten background
+                    const lighterBg = this.adjustBrightness(this.bgColor, 0.2);
+                    const lighterRatio = this.getContrastRatio(lighterBg, this.textColor);
+                    if (lighterRatio > currentRatio) {
+                        suggestions.push({
+                            type: 'Lighter Background',
+                            bgColor: lighterBg,
+                            textColor: this.textColor,
+                            ratio: lighterRatio
+                        });
+                    }
+
+                    // Darken background
+                    const darkerBg = this.adjustBrightness(this.bgColor, -0.2);
+                    const darkerRatio = this.getContrastRatio(darkerBg, this.textColor);
+                    if (darkerRatio > currentRatio) {
+                        suggestions.push({
+                            type: 'Darker Background',
+                            bgColor: darkerBg,
+                            textColor: this.textColor,
+                            ratio: darkerRatio
+                        });
+                    }
+
+                    // Alternative text colors
+                    const altText1 = this.getLuminance(this.bgColor) > 0.5 ? '#000000' : '#ffffff';
+                    const altRatio1 = this.getContrastRatio(this.bgColor, altText1);
+                    if (altRatio1 > currentRatio) {
+                        suggestions.push({
+                            type: 'High Contrast Text',
+                            bgColor: this.bgColor,
+                            textColor: altText1,
+                            ratio: altRatio1
+                        });
+                    }
+                }
+
+                return suggestions.slice(0, 4); // Limit to 4 suggestions
+            }
+
+            adjustBrightness(hex, factor) {
+                const rgb = this.hexToRgb(hex);
+                const adjust = (val) => Math.round(Math.max(0, Math.min(255, val * (1 + factor))));
+                return this.rgbToHex(adjust(rgb.r), adjust(rgb.g), adjust(rgb.b));
+            }
+
+            updateAll() {
+                this.updatePreview();
+                this.updateContrastAnalysis();
+                this.updateColorBlindnessSimulation();
+                this.updateSuggestions();
+                this.updateAdvancedMetrics();
+            }
+
+            updatePreview() {
+                const preview = document.getElementById('previewBox');
+                const currentColors = document.getElementById('currentColors');
+                
+                preview.style.backgroundColor = this.bgColor;
+                preview.style.color = this.textColor;
+                preview.style.fontSize = `${this.fontSize}px`;
+                
+                currentColors.textContent = `${this.textColor} on ${this.bgColor}`;
+            }
+
+            updateContrastAnalysis() {
+                const container = document.getElementById('contrastResults');
+                const ratio = this.getContrastRatio(this.bgColor, this.textColor);
+                const isLargeText = this.fontSize >= 18;
+                const normalGrade = this.getWCAGGrade(ratio, false);
+                const largeGrade = this.getWCAGGrade(ratio, true);
+
+                container.innerHTML = `
+                    <div class="contrast-card">
+                        <div class="contrast-ratio">${ratio.toFixed(2)}:1</div>
+                        <div class="contrast-grade">Contrast Ratio</div>
+                        <div class="contrast-standard">Current combination</div>
+                    </div>
+                    <div class="contrast-card">
+                        <div class="contrast-ratio ${normalGrade.class}">${normalGrade.grade}</div>
+                        <div class="contrast-grade">Normal Text</div>
+                        <div class="contrast-standard">WCAG 2.1 Standard</div>
+                    </div>
+                    <div class="contrast-card">
+                        <div class="contrast-ratio ${largeGrade.class}">${largeGrade.grade}</div>
+                        <div class="contrast-grade">Large Text</div>
+                        <div class="contrast-standard">18px+ or Bold 14px+</div>
+                    </div>
+                    <div class="contrast-card">
+                        <div class="contrast-ratio ${isLargeText ? largeGrade.class : normalGrade.class}">
+                            ${isLargeText ? largeGrade.grade : normalGrade.grade}
+                        </div>
+                        <div class="contrast-grade">Current Size</div>
+                        <div class="contrast-standard">${this.fontSize}px text</div>
+                    </div>
+                `;
+            }
+
+            updateColorBlindnessSimulation() {
+                const container = document.getElementById('colorblindGrid');
+                const types = [
+                    { name: 'Protanopia', type: 'protanopia', desc: 'Red-blind (~1% of men)' },
+                    { name: 'Deuteranopia', type: 'deuteranopia', desc: 'Green-blind (~1% of men)' },
+                    { name: 'Tritanopia', type: 'tritanopia', desc: 'Blue-blind (~0.001%)' },
+                    { name: 'Achromatopsia', type: 'achromatopsia', desc: 'Complete color blindness' }
+                ];
+
+                container.innerHTML = types.map(({ name, type, desc }) => {
+                    const simBg = this.simulateColorBlindness(this.bgColor, type);
+                    const simText = this.simulateColorBlindness(this.textColor, type);
+                    const simRatio = this.getContrastRatio(simBg, simText);
+                    
+                    return `
+                        <div class="colorblind-preview">
+                            <div class="colorblind-title">${name}</div>
+                            <div class="colorblind-sample" style="background-color: ${simBg}; color: ${simText};">
+                                Sample Text
+                            </div>
+                            <div style="font-size: 0.8rem; color: #666;">
+                                ${desc}<br>
+                                Ratio: ${simRatio.toFixed(2)}:1
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            updateSuggestions() {
+                const container = document.getElementById('suggestions');
+                const suggestions = this.generateAccessibleAlternatives();
+
+                if (suggestions.length === 0) {
+                    container.innerHTML = `
+                        <div style="text-align: center; color: #28a745; font-weight: 600; padding: 20px;">
+                            ✅ Current colors meet accessibility standards!
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = `
+                    <div class="suggestions-grid">
+                        ${suggestions.map(suggestion => `
+                            <div class="suggestion-card">
+                                <div class="suggestion-preview" style="background-color: ${suggestion.bgColor}; color: ${suggestion.textColor};">
+                                    Sample Text
+                                </div>
+                                <div class="suggestion-info">
+                                    <strong>${suggestion.type}</strong><br>
+                                    Ratio: ${suggestion.ratio.toFixed(2)}:1<br>
+                                    <small>BG: ${suggestion.bgColor} | Text: ${suggestion.textColor}</small>
+                                </div>
+                                <button class="copy-btn" onclick="app.applySuggestion('${suggestion.bgColor}', '${suggestion.textColor}')">
+                                    Apply Colors
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            updateAdvancedMetrics() {
+                const container = document.getElementById('advancedMetrics');
+                const ratio = this.getContrastRatio(this.bgColor, this.textColor);
+                const bgLum = this.getLuminance(this.bgColor);
+                const textLum = this.getLuminance(this.textColor);
+                
+                // Calculate readability score (0-100)
+                const readabilityScore = Math.min(100, (ratio / 7) * 100);
+                
+                // Calculate color temperature difference
+                const bgRgb = this.hexToRgb(this.bgColor);
+                const textRgb = this.hexToRgb(this.textColor);
+                const colorDiff = Math.abs(bgRgb.r - textRgb.r) + Math.abs(bgRgb.g - textRgb.g) + Math.abs(bgRgb.b - textRgb.b);
+                
+                container.innerHTML = `
+                    <div class="metric-card">
+                        <div class="metric-value" style="color: ${readabilityScore >= 70 ? '#28a745' : readabilityScore >= 50 ? '#ffc107' : '#dc3545'}">
+                            ${readabilityScore.toFixed(0)}%
+                        </div>
+                        <div class="metric-label">Readability Score</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">${bgLum.toFixed(3)}</div>
+                        <div class="metric-label">Background Luminance</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">${textLum.toFixed(3)}</div>
+                        <div class="metric-label">Text Luminance</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">${colorDiff}</div>
+                        <div class="metric-label">Color Difference</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">${this.fontSize >= 18 ? 'Large' : 'Normal'}</div>
+                        <div class="metric-label">Text Classification</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">${Math.abs(bgLum - textLum).toFixed(3)}</div>
+                        <div class="metric-label">Luminance Delta</div>
+                    </div>
+                `;
+            }
+
+            applySuggestion(bgColor, textColor) {
+                this.bgColor = bgColor;
+                this.textColor = textColor;
+                
+                document.getElementById('bgColor').value = bgColor;
+                document.getElementById('textColor').value = textColor;
+                document.getElementById('bgHex').value = bgColor;
+                document.getElementById('textHex').value = textColor;
+                
+                this.updateAll();
+            }
+
+            generateReport() {
+                const ratio = this.getContrastRatio(this.bgColor, this.textColor);
+                const normalGrade = this.getWCAGGrade(ratio, false);
+                const largeGrade = this.getWCAGGrade(ratio, true);
+                const readabilityScore = Math.min(100, (ratio / 7) * 100);
+                
+                return {
+                    timestamp: new Date().toISOString(),
+                    colors: {
+                        background: this.bgColor,
+                        text: this.textColor,
+                        fontSize: this.fontSize
+                    },
+                    analysis: {
+                        contrastRatio: ratio.toFixed(2),
+                        normalTextGrade: normalGrade.grade,
+                        largeTextGrade: largeGrade.grade,
+                        readabilityScore: readabilityScore.toFixed(0),
+                        wcagCompliant: ratio >= 4.5
+                    },
+                    colorBlindness: {
+                        protanopia: {
+                            bg: this.simulateColorBlindness(this.bgColor, 'protanopia'),
+                            text: this.simulateColorBlindness(this.textColor, 'protanopia')
+                        },
+                        deuteranopia: {
+                            bg: this.simulateColorBlindness(this.bgColor, 'deuteranopia'),
+                            text: this.simulateColorBlindness(this.textColor, 'deuteranopia')
+                        },
+                        tritanopia: {
+                            bg: this.simulateColorBlindness(this.bgColor, 'tritanopia'),
+                            text: this.simulateColorBlindness(this.textColor, 'tritanopia')
+                        }
+                    }
+                };
+            }
+        }
+
+        // Initialize the application
+        const app = new ColorAccessibilityTester();
+
+        // Export functions
+        function exportReport() {
+            const report = app.generateReport();
+            const reportContent = `
+# Color Accessibility Report
+Generated: ${new Date().toLocaleString()}
+
+## Color Combination
+- Background: ${report.colors.background}
+- Text: ${report.colors.text}
+- Font Size: ${report.colors.fontSize}px
+
+## Accessibility Analysis
+- Contrast Ratio: ${report.analysis.contrastRatio}:1
+- Normal Text Grade: ${report.analysis.normalTextGrade}
+- Large Text Grade: ${report.analysis.largeTextGrade}
+- Readability Score: ${report.analysis.readabilityScore}%
+- WCAG 2.1 Compliant: ${report.analysis.wcagCompliant ? 'Yes' : 'No'}
+
+## Color Blindness Simulation
+- Protanopia: ${report.colorBlindness.protanopia.text} on ${report.colorBlindness.protanopia.bg}
+- Deuteranopia: ${report.colorBlindness.deuteranopia.text} on ${report.colorBlindness.deuteranopia.bg}
+- Tritanopia: ${report.colorBlindness.tritanopia.text} on ${report.colorBlindness.tritanopia.bg}
+
+---
+Generated by Color Accessibility Testing Suite
+            `.trim();
+
+            const blob = new Blob([reportContent], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `color-accessibility-report-${Date.now()}.md`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportCSS() {
+            const cssContent = `
+/* Color Accessibility Testing Suite - Generated CSS */
+/* Generated: ${new Date().toLocaleString()} */
+
+:root {
+  --primary-bg: ${app.bgColor};
+  --primary-text: ${app.textColor};
+  --font-size: ${app.fontSize}px;
+}
+
+.accessible-text {
+  background-color: var(--primary-bg);
+  color: var(--primary-text);
+  font-size: var(--font-size);
+  /* Contrast ratio: ${app.getContrastRatio(app.bgColor, app.textColor).toFixed(2)}:1 */
+}
+
+/* Alternative high contrast version */
+.high-contrast {
+  background-color: ${app.getLuminance(app.bgColor) > 0.5 ? '#000000' : '#ffffff'};
+  color: ${app.getLuminance(app.bgColor) > 0.5 ? '#ffffff' : '#000000'};
+  font-size: var(--font-size);
+}
+
+/* Responsive font sizing for better accessibility */
+@media (max-width: 768px) {
+  .accessible-text {
+    font-size: calc(var(--font-size) * 1.1);
+  }
+}
+            `.trim();
+
+            const blob = new Blob([cssContent], { type: 'text/css' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `accessible-colors-${Date.now()}.css`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function shareColors() {
+            const url = new URL(window.location.href);
+            url.searchParams.set('bg', app.bgColor.substring(1));
+            url.searchParams.set('text', app.textColor.substring(1));
+            url.searchParams.set('size', app.fontSize);
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Color Accessibility Test Results',
+                    text: `Check out these color combinations: ${app.textColor} on ${app.bgColor} (${app.getContrastRatio(app.bgColor, app.textColor).toFixed(2)}:1 ratio)`,
+                    url: url.toString()
+                });
+            } else {
+                navigator.clipboard.writeText(url.toString()).then(() => {
+                    alert('Shareable URL copied to clipboard!');
+                });
+            }
+        }
+
+        // Load colors from URL parameters on page load
+        window.addEventListener('load', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const bg = urlParams.get('bg');
+            const text = urlParams.get('text');
+            const size = urlParams.get('size');
+
+            if (bg && app.isValidHex(`#${bg}`)) {
+                app.bgColor = `#${bg}`;
+                document.getElementById('bgColor').value = app.bgColor;
+                document.getElementById('bgHex').value = app.bgColor;
+            }
+
+            if (text && app.isValidHex(`#${text}`)) {
+                app.textColor = `#${text}`;
+                document.getElementById('textColor').value = app.textColor;
+                document.getElementById('textHex').value = app.textColor;
+            }
+
+            if (size && !isNaN(parseInt(size))) {
+                app.fontSize = parseInt(size);
+                document.getElementById('fontSize').value = app.fontSize;
+                document.getElementById('fontSizeValue').textContent = `${app.fontSize}px`;
+            }
+
+            app.updateAll();
+        });
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                switch (e.key) {
+                    case 'e':
+                        e.preventDefault();
+                        exportReport();
+                        break;
+                    case 's':
+                        e.preventDefault();
+                        shareColors();
+                        break;
+                    case 'r':
+                        e.preventDefault();
+                        // Reset to default colors
+                        app.bgColor = '#ffffff';
+                        app.textColor = '#000000';
+                        app.fontSize = 16;
+                        document.getElementById('bgColor').value = app.bgColor;
+                        document.getElementById('textColor').value = app.textColor;
+                        document.getElementById('bgHex').value = app.bgColor;
+                        document.getElementById('textHex').value = app.textColor;
+                        document.getElementById('fontSize').value = app.fontSize;
+                        document.getElementById('fontSizeValue').textContent = '16px';
+                        app.updateAll();
+                        break;
+                }
+            }
+        });
+
+        // Add tooltips for better UX
+        document.addEventListener('DOMContentLoaded', () => {
+            // Add title attributes for better accessibility
+            document.getElementById('bgColor').title = 'Select background color';
+            document.getElementById('textColor').title = 'Select text color';
+            document.getElementById('fontSize').title = 'Adjust font size (12-48px)';
+            
+            // Add focus indicators for better keyboard navigation
+            const focusableElements = document.querySelectorAll('input, button');
+            focusableElements.forEach(el => {
+                el.addEventListener('focus', () => {
+                    el.style.outline = '2px solid #667eea';
+                    el.style.outlineOffset = '2px';
+                });
+                el.addEventListener('blur', () => {
+                    el.style.outline = '';
+                    el.style.outlineOffset = '';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
