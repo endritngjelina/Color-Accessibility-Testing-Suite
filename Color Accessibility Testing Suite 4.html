@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Accessibility Testing Suite | Professional Grade</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0066cc;
+            --primary-dark: #0052a3;
+            --secondary: #6366f1;
+            --accent: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --surface: #ffffff;
+            --surface-dark: #f8fafc;
+            --surface-darker: #e2e8f0;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --shadow-lg: rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--surface);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px var(--shadow-lg);
+            overflow: hidden;
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px var(--shadow);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .panel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -3px var(--shadow);
+        }
+
+        .panel-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .color-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .color-input {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .color-picker {
+            width: 60px;
+            height: 40px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px var(--shadow);
+            transition: all 0.2s ease;
+        }
+
+        .color-picker:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px var(--shadow);
+        }
+
+        .color-code-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            background: var(--surface-dark);
+        }
+
+        .color-code-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        .preview-section {
+            background: var(--surface-dark);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid var(--border);
+        }
+
+        .preview-text {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            padding: 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .result-card {
+            background: var(--surface-dark);
+            border-radius: 12px;
+            padding: 16px;
+            border: 2px solid var(--border);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .result-card.pass {
+            border-color: var(--accent);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .result-card.fail {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .result-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .result-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-pass {
+            background: var(--accent);
+            color: white;
+        }
+
+        .status-fail {
+            background: var(--danger);
+            color: white;
+        }
+
+        .colorblind-simulation {
+            grid-column: span 2;
+        }
+
+        .simulation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .simulation-card {
+            background: var(--surface-dark);
+            border-radius: 12px;
+            padding: 16px;
+            border: 2px solid var(--border);
+            text-align: center;
+        }
+
+        .simulation-preview {
+            height: 60px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .simulation-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .suggestions-panel {
+            grid-column: span 2;
+        }
+
+        .suggestions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .suggestion-card {
+            background: gradient(135deg, var(--surface-dark) 0%, white 100%);
+            border-radius: 12px;
+            padding: 16px;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .suggestion-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px -5px var(--shadow);
+            border-color: var(--primary);
+        }
+
+        .suggestion-preview {
+            height: 50px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .suggestion-ratio {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .suggestion-colors {
+            font-size: 0.75rem;
+            font-family: 'Fira Code', monospace;
+            color: var(--text-muted);
+        }
+
+        .advanced-tools {
+            grid-column: span 2;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .tool-card {
+            background: var(--surface-dark);
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid var(--border);
+        }
+
+        .tool-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        .color-palette {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .palette-color {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .palette-color:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 8px var(--shadow);
+        }
+
+        .luminance-bar {
+            height: 8px;
+            background: linear-gradient(90deg, #000 0%, #fff 100%);
+            border-radius: 4px;
+            margin: 12px 0;
+            position: relative;
+        }
+
+        .luminance-indicator {
+            position: absolute;
+            top: -4px;
+            width: 16px;
+            height: 16px;
+            background: var(--primary);
+            border: 2px solid white;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 2px 4px var(--shadow);
+        }
+
+        .wcag-levels {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .wcag-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .wcag-aa {
+            background: var(--accent);
+            color: white;
+        }
+
+        .wcag-aaa {
+            background: var(--primary);
+            color: white;
+        }
+
+        .wcag-fail {
+            background: var(--danger);
+            color: white;
+        }
+
+        .export-button {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .export-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px -8px var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+
+            .colorblind-simulation,
+            .suggestions-panel,
+            .advanced-tools {
+                grid-column: span 1;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .simulation-grid,
+            .suggestions-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <h1>Color Accessibility Testing Suite</h1>
+                <p>Professional-grade WCAG compliance testing with advanced color vision simulation</p>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Color Input Panel -->
+            <div class="panel">
+                <h2 class="panel-title">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                    Color Configuration
+                </h2>
+                <div class="color-input-group">
+                    <div class="color-input">
+                        <input type="color" id="bgColor" class="color-picker" value="#ffffff">
+                        <input type="text" id="bgColorCode" class="color-code-input" value="#ffffff" placeholder="Background Color">
+                    </div>
+                    <div class="color-input">
+                        <input type="color" id="textColor" class="color-picker" value="#000000">
+                        <input type="text" id="textColorCode" class="color-code-input" value="#000000" placeholder="Text Color">
+                    </div>
+                </div>
+
+                <div class="preview-section">
+                    <div id="previewText" class="preview-text">This is a sample text to preview contrast</div>
+                    <div id="previewText2" class="preview-text" style="font-size: 14px;">Smaller text example for AA/AAA testing</div>
+                </div>
+            </div>
+
+            <!-- Contrast Results Panel -->
+            <div class="panel">
+                <h2 class="panel-title">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.94-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                    WCAG Compliance Results
+                </h2>
+                <div class="results-grid">
+                    <div class="result-card" id="ratioCard">
+                        <div class="result-value" id="contrastRatio">4.5:1</div>
+                        <div class="result-label">Contrast Ratio</div>
+                        <span class="result-status status-pass" id="ratioStatus">PASS</span>
+                    </div>
+                    <div class="result-card" id="aaCard">
+                        <div class="result-value">AA</div>
+                        <div class="result-label">Normal Text</div>
+                        <span class="result-status status-pass" id="aaStatus">PASS</span>
+                    </div>
+                    <div class="result-card" id="aaaCard">
+                        <div class="result-value">AAA</div>
+                        <div class="result-label">Enhanced</div>
+                        <span class="result-status status-fail" id="aaaStatus">FAIL</span>
+                    </div>
+                    <div class="result-card" id="largeTextCard">
+                        <div class="result-value">AA+</div>
+                        <div class="result-label">Large Text</div>
+                        <span class="result-status status-pass" id="largeTextStatus">PASS</span>
+                    </div>
+                </div>
+
+                <div class="wcag-levels">
+                    <div class="wcag-badge wcag-fail" id="wcagLevel">WCAG FAIL</div>
+                    <button class="export-button" onclick="exportResults()">Export Report</button>
+                </div>
+            </div>
+
+            <!-- Color Blindness Simulation -->
+            <div class="panel colorblind-simulation">
+                <h2 class="panel-title">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                    Color Vision Simulation
+                </h2>
+                <div class="simulation-grid">
+                    <div class="simulation-card">
+                        <div class="simulation-preview" id="normalVision">Sample Text</div>
+                        <div class="simulation-label">Normal Vision</div>
+                    </div>
+                    <div class="simulation-card">
+                        <div class="simulation-preview" id="protanopia">Sample Text</div>
+                        <div class="simulation-label">Protanopia (Red-blind)</div>
+                    </div>
+                    <div class="simulation-card">
+                        <div class="simulation-preview" id="deuteranopia">Sample Text</div>
+                        <div class="simulation-label">Deuteranopia (Green-blind)</div>
+                    </div>
+                    <div class="simulation-card">
+                        <div class="simulation-preview" id="tritanopia">Sample Text</div>
+                        <div class="simulation-label">Tritanopia (Blue-blind)</div>
+                    </div>
+                    <div class="simulation-card">
+                        <div class="simulation-preview" id="achromatopsia">Sample Text</div>
+                        <div class="simulation-label">Achromatopsia (Monochrome)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI-Powered Suggestions -->
+            <div class="panel suggestions-panel">
+                <h2 class="panel-title">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    Intelligent Color Suggestions
+                </h2>
+                <div class="suggestions-grid" id="suggestionsGrid">
+                    <!-- Suggestions will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Advanced Analysis Tools -->
+            <div class="panel advanced-tools">
+                <div class="tool-card">
+                    <h3 class="tool-title">Luminance Analysis</h3>
+                    <div class="luminance-bar">
+                        <div class="luminance-indicator" id="bgLuminanceIndicator"></div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 8px;">Background: <span id="bgLuminance">0.5</span></div>
+                    <div class="luminance-bar">
+                        <div class="luminance-indicator" id="textLuminanceIndicator"></div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-muted);">Text: <span id="textLuminance">0.1</span></div>
+                </div>
+
+                <div class="tool-card">
+                    <h3 class="tool-title">Color Harmony Palette</h3>
+                    <div class="color-palette" id="harmonyPalette">
+                        <!-- Harmony colors will be generated -->
+                    </div>
+                    <button class="export-button" onclick="generateHarmony()" style="width: 100%; margin-top: 12px;">Generate Harmony</button>
+                </div>
+
+                <div class="tool-card">
+                    <h3 class="tool-title">Accessibility Score</h3>
+                    <div style="text-align: center;">
+                        <div style="font-size: 3rem; font-weight: 700; color: var(--primary); margin-bottom: 8px;" id="accessibilityScore">85</div>
+                        <div style="font-size: 0.875rem; color: var(--text-muted);">Overall Accessibility Rating</div>
+                        <div class="wcag-levels" style="justify-content: center; margin-top: 16px;">
+                            <div class="wcag-badge wcag-aa">Ready for Production</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // State management
+        let currentBgColor = '#ffffff';
+        let currentTextColor = '#000000';
+        let analysisResults = {};
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+            updateAnalysis();
+            generateSuggestions();
+            generateHarmony();
+        });
+
+        function initializeEventListeners() {
+            // Color picker events
+            document.getElementById('bgColor').addEventListener('input', function(e) {
+                currentBgColor = e.target.value;
+                document.getElementById('bgColorCode').value = currentBgColor;
+                updateAnalysis();
+            });
+
+            document.getElementById('textColor').addEventListener('input', function(e) {
+                currentTextColor = e.target.value;
+                document.getElementById('textColorCode').value = currentTextColor;
+                updateAnalysis();
+            });
+
+            // Text input events
+            document.getElementById('bgColorCode').addEventListener('input', function(e) {
+                if (isValidHexColor(e.target.value)) {
+                    currentBgColor = e.target.value;
+                    document.getElementById('bgColor').value = currentBgColor;
+                    updateAnalysis();
+                }
+            });
+
+            document.getElementById('textColorCode').addEventListener('input', function(e) {
+                if (isValidHexColor(e.target.value)) {
+                    currentTextColor = e.target.value;
+                    document.getElementById('textColor').value = currentTextColor;
+                    updateAnalysis();
+                }
+            });
+        }
+
+        function isValidHexColor(hex) {
+            return /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(hex);
+        }
+
+        function updateAnalysis() {
+            updatePreview();
+            calculateContrast();
+            updateColorBlindnessSimulation();
+            generateSuggestions();
+            updateLuminanceAnalysis();
+            updateAccessibilityScore();
+        }
+
+        function updatePreview() {
+            const previewElements = document.querySelectorAll('#previewText, #previewText2');
+            previewElements.forEach(el => {
+                el.style.backgroundColor = currentBgColor;
+                el.style.color = currentTextColor;
+            });
+        }
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function getLuminance(r, g, b) {
+            const [rs, gs, bs] = [r, g, b].map(c => {
+                c = c / 255;
+                return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+            });
+            return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+        }
+
+        function getContrastRatio(color1, color2) {
+            const rgb1 = hexToRgb(color1);
+            const rgb2 = hexToRgb(color2);
+            
+            const lum1 = getLuminance(rgb1.r, rgb1.g, rgb1.b);
+            const lum2 = getLuminance(rgb2.r, rgb2.g, rgb2.b);
+            
+            const brightest = Math.max(lum1, lum2);
+            const darkest = Math.min(lum1, lum2);
+            
+            return (brightest + 0.05) / (darkest + 0.05);
+        }
+
+        function calculateContrast() {
+            const ratio = getContrastRatio(currentBgColor, currentTextColor);
+            analysisResults.contrastRatio = ratio;
+
+            // Update UI
+            document.getElementById('contrastRatio').textContent = ratio.toFixed(2) + ':1';
+            
+            // WCAG AA compliance (4.5:1 for normal text, 3:1 for large text)
+            const aaPass = ratio >= 4.5;
+            const aaaPass = ratio >= 7;
+            const largeTextPass = ratio >= 3;
+
+            updateResultCard('ratioCard', ratio >= 4.5);
+            updateResultCard('aaCard', aaPass);
+            updateResultCard('aaaCard', aaaPass);
+            updateResultCard('largeTextCard', largeTextPass);
+
+            // Update WCAG level badge
+            const wcagBadge = document.getElementById('wcagLevel');
+            if (aaaPass) {
+                wcagBadge.textContent = 'WCAG AAA';
+                wcagBadge.className = 'wcag-badge wcag-aaa';
+            } else if (aaPass) {
+                wcagBadge.textContent = 'WCAG AA';
+                wcagBadge.className = 'wcag-badge wcag-aa';
+            } else {
+                wcagBadge.textContent = 'WCAG FAIL';
+                wcagBadge.className = 'wcag-badge wcag-fail';
+            }
+
+            analysisResults.wcagAA = aaPass;
+            analysisResults.wcagAAA = aaaPass;
+            analysisResults.largeText = largeTextPass;
+        }
+
+        function updateResultCard(cardId, pass) {
+            const card = document.getElementById(cardId);
+            const status = card.querySelector('.result-status');
+            
+            if (pass) {
+                card.className = 'result-card pass';
+                status.textContent = 'PASS';
+                status.className = 'result-status status-pass';
+            } else {
+                card.className = 'result-card fail';
+                status.textContent = 'FAIL';
+                status.className = 'result-status status-fail';
+            }
+        }
+
+        function simulateColorBlindness(hex, type) {
+            const rgb = hexToRgb(hex);
+            if (!rgb) return hex;
+
+            let r = rgb.r / 255;
+            let g = rgb.g / 255;
+            let b = rgb.b / 255;
+
+            // Color blindness simulation matrices
+            const matrices = {
+                protanopia: [
+                    [0.567, 0.433, 0],
+                    [0.558, 0.442, 0],
+                    [0, 0.242, 0.758]
+                ],
+                deuteranopia: [
+                    [0.625, 0.375, 0],
+                    [0.7, 0.3, 0],
+                    [0, 0.3, 0.7]
+                ],
+                tritanopia: [
+                    [0.95, 0.05, 0],
+                    [0, 0.433, 0.567],
+                    [0, 0.475, 0.525]
+                ],
+                achromatopsia: [
+                    [0.299, 0.587, 0.114],
+                    [0.299, 0.587, 0.114],
+                    [0.299, 0.587, 0.114]
+                ]
+            };
+
+            if (!matrices[type]) return hex;
+
+            const matrix = matrices[type];
+            const newR = Math.min(255, Math.max(0, Math.round((matrix[0][0] * r + matrix[0][1] * g + matrix[0][2] * b) * 255)));
+            const newG = Math.min(255, Math.max(0, Math.round((matrix[1][0] * r + matrix[1][1] * g + matrix[1][2] * b) * 255)));
+            const newB = Math.min(255, Math.max(0, Math.round((matrix[2][0] * r + matrix[2][1] * g + matrix[2][2] * b) * 255)));
+
+            return `#${newR.toString(16).padStart(2, '0')}${newG.toString(16).padStart(2, '0')}${newB.toString(16).padStart(2, '0')}`;
+        }
+
+        function updateColorBlindnessSimulation() {
+            const simulations = ['normalVision', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia'];
+            
+            simulations.forEach(type => {
+                const element = document.getElementById(type);
+                if (type === 'normalVision') {
+                    element.style.backgroundColor = currentBgColor;
+                    element.style.color = currentTextColor;
+                } else {
+                    const simulatedBg = simulateColorBlindness(currentBgColor, type);
+                    const simulatedText = simulateColorBlindness(currentTextColor, type);
+                    element.style.backgroundColor = simulatedBg;
+                    element.style.color = simulatedText;
+                }
+            });
+        }
+
+        function generateSuggestions() {
+            const suggestionsGrid = document.getElementById('suggestionsGrid');
+            suggestionsGrid.innerHTML = '';
+
+            const suggestions = [];
+            const bgRgb = hexToRgb(currentBgColor);
+            const textRgb = hexToRgb(currentTextColor);
+
+            // Generate lighter/darker variations
+            const variations = [
+                { name: 'Darker Text', textModifier: -40, bgModifier: 0 },
+                { name: 'Lighter Background', textModifier: 0, bgModifier: 30 },
+                { name: 'High Contrast', textModifier: -60, bgModifier: 40 },
+                { name: 'Inverted', textModifier: 'invert', bgModifier: 'invert' },
+                { name: 'Blue Accent', textModifier: 'blue', bgModifier: 0 },
+                { name: 'Green Theme', textModifier: 'green', bgModifier: 0 }
+            ];
+
+            variations.forEach(variation => {
+                let newBg = currentBgColor;
+                let newText = currentTextColor;
+
+                if (variation.bgModifier === 'invert') {
+                    newBg = `#${(255 - bgRgb.r).toString(16).padStart(2, '0')}${(255 - bgRgb.g).toString(16).padStart(2, '0')}${(255 - bgRgb.b).toString(16).padStart(2, '0')}`;
+                } else if (variation.bgModifier !== 0) {
+                    const newR = Math.min(255, Math.max(0, bgRgb.r + variation.bgModifier));
+                    const newG = Math.min(255, Math.max(0, bgRgb.g + variation.bgModifier));
+                    const newB = Math.min(255, Math.max(0, bgRgb.b + variation.bgModifier));
+                    newBg = `#${newR.toString(16).padStart(2, '0')}${newG.toString(16).padStart(2, '0')}${newB.toString(16).padStart(2, '0')}`;
+                }
+
+                if (variation.textModifier === 'invert') {
+                    newText = `#${(255 - textRgb.r).toString(16).padStart(2, '0')}${(255 - textRgb.g).toString(16).padStart(2, '0')}${(255 - textRgb.b).toString(16).padStart(2, '0')}`;
+                } else if (variation.textModifier === 'blue') {
+                    newText = '#1e40af';
+                } else if (variation.textModifier === 'green') {
+                    newText = '#166534';
+                } else if (typeof variation.textModifier === 'number' && variation.textModifier !== 0) {
+                    const newR = Math.min(255, Math.max(0, textRgb.r + variation.textModifier));
+                    const newG = Math.min(255, Math.max(0, textRgb.g + variation.textModifier));
+                    const newB = Math.min(255, Math.max(0, textRgb.b + variation.textModifier));
+                    newText = `#${newR.toString(16).padStart(2, '0')}${newG.toString(16).padStart(2, '0')}${newB.toString(16).padStart(2, '0')}`;
+                }
+
+                const ratio = getContrastRatio(newBg, newText);
+                if (ratio > analysisResults.contrastRatio) {
+                    suggestions.push({
+                        name: variation.name,
+                        bg: newBg,
+                        text: newText,
+                        ratio: ratio
+                    });
+                }
+            });
+
+            // Sort by contrast ratio
+            suggestions.sort((a, b) => b.ratio - a.ratio);
+
+            // Display top 6 suggestions
+            suggestions.slice(0, 6).forEach(suggestion => {
+                const card = document.createElement('div');
+                card.className = 'suggestion-card fade-in';
+                card.innerHTML = `
+                    <div class="suggestion-preview" style="background-color: ${suggestion.bg}; color: ${suggestion.text};">
+                        ${suggestion.name}
+                    </div>
+                    <div class="suggestion-ratio">${suggestion.ratio.toFixed(2)}:1</div>
+                    <div class="suggestion-colors">${suggestion.bg} / ${suggestion.text}</div>
+                `;
+                card.onclick = () => applySuggestion(suggestion.bg, suggestion.text);
+                suggestionsGrid.appendChild(card);
+            });
+        }
+
+        function applySuggestion(bg, text) {
+            currentBgColor = bg;
+            currentTextColor = text;
+            document.getElementById('bgColor').value = bg;
+            document.getElementById('textColor').value = text;
+            document.getElementById('bgColorCode').value = bg;
+            document.getElementById('textColorCode').value = text;
+            updateAnalysis();
+        }
+
+        function updateLuminanceAnalysis() {
+            const bgRgb = hexToRgb(currentBgColor);
+            const textRgb = hexToRgb(currentTextColor);
+            
+            const bgLum = getLuminance(bgRgb.r, bgRgb.g, bgRgb.b);
+            const textLum = getLuminance(textRgb.r, textRgb.g, textRgb.b);
+
+            document.getElementById('bgLuminance').textContent = bgLum.toFixed(3);
+            document.getElementById('textLuminance').textContent = textLum.toFixed(3);
+
+            // Update luminance indicators
+            const bgIndicator = document.getElementById('bgLuminanceIndicator');
+            const textIndicator = document.getElementById('textLuminanceIndicator');
+
+            bgIndicator.style.left = (bgLum * 100) + '%';
+            textIndicator.style.left = (textLum * 100) + '%';
+        }
+
+        function generateHarmony() {
+            const harmonyPalette = document.getElementById('harmonyPalette');
+            harmonyPalette.innerHTML = '';
+
+            const baseRgb = hexToRgb(currentTextColor);
+            const hsl = rgbToHsl(baseRgb.r, baseRgb.g, baseRgb.b);
+
+            // Generate complementary, triadic, and analogous colors
+            const harmonies = [
+                { h: hsl.h, s: hsl.s, l: hsl.l }, // Original
+                { h: (hsl.h + 180) % 360, s: hsl.s, l: hsl.l }, // Complementary
+                { h: (hsl.h + 120) % 360, s: hsl.s, l: hsl.l }, // Triadic 1
+                { h: (hsl.h + 240) % 360, s: hsl.s, l: hsl.l }, // Triadic 2
+                { h: (hsl.h + 30) % 360, s: hsl.s, l: hsl.l }, // Analogous 1
+                { h: (hsl.h - 30 + 360) % 360, s: hsl.s, l: hsl.l } // Analogous 2
+            ];
+
+            harmonies.forEach(color => {
+                const rgb = hslToRgb(color.h, color.s, color.l);
+                const hex = `#${rgb.r.toString(16).padStart(2, '0')}${rgb.g.toString(16).padStart(2, '0')}${rgb.b.toString(16).padStart(2, '0')}`;
+                
+                const colorDiv = document.createElement('div');
+                colorDiv.className = 'palette-color';
+                colorDiv.style.backgroundColor = hex;
+                colorDiv.title = hex;
+                colorDiv.onclick = () => {
+                    currentTextColor = hex;
+                    document.getElementById('textColor').value = hex;
+                    document.getElementById('textColorCode').value = hex;
+                    updateAnalysis();
+                };
+                harmonyPalette.appendChild(colorDiv);
+            });
+        }
+
+        function rgbToHsl(r, g, b) {
+            r /= 255;
+            g /= 255;
+            b /= 255;
+
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+
+            if (max === min) {
+                h = s = 0;
+            } else {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                    case g: h = (b - r) / d + 2; break;
+                    case b: h = (r - g) / d + 4; break;
+                }
+                h /= 6;
+            }
+
+            return { h: h * 360, s: s * 100, l: l * 100 };
+        }
+
+        function hslToRgb(h, s, l) {
+            h /= 360;
+            s /= 100;
+            l /= 100;
+
+            const hue2rgb = (p, q, t) => {
+                if (t < 0) t += 1;
+                if (t > 1) t -= 1;
+                if (t < 1/6) return p + (q - p) * 6 * t;
+                if (t < 1/2) return q;
+                if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+                return p;
+            };
+
+            let r, g, b;
+
+            if (s === 0) {
+                r = g = b = l;
+            } else {
+                const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                const p = 2 * l - q;
+                r = hue2rgb(p, q, h + 1/3);
+                g = hue2rgb(p, q, h);
+                b = hue2rgb(p, q, h - 1/3);
+            }
+
+            return {
+                r: Math.round(r * 255),
+                g: Math.round(g * 255),
+                b: Math.round(b * 255)
+            };
+        }
+
+        function updateAccessibilityScore() {
+            let score = 0;
+            const ratio = analysisResults.contrastRatio || 1;
+
+            // Base score from contrast ratio
+            if (ratio >= 7) score += 40;
+            else if (ratio >= 4.5) score += 30;
+            else if (ratio >= 3) score += 15;
+
+            // Color blindness compatibility
+            const simTypes = ['protanopia', 'deuteranopia', 'tritanopia'];
+            let colorBlindScore = 0;
+            
+            simTypes.forEach(type => {
+                const simBg = simulateColorBlindness(currentBgColor, type);
+                const simText = simulateColorBlindness(currentTextColor, type);
+                const simRatio = getContrastRatio(simBg, simText);
+                if (simRatio >= 3) colorBlindScore += 10;
+            });
+
+            score += colorBlindScore;
+
+            // Luminance difference bonus
+            const bgRgb = hexToRgb(currentBgColor);
+            const textRgb = hexToRgb(currentTextColor);
+            const bgLum = getLuminance(bgRgb.r, bgRgb.g, bgRgb.b);
+            const textLum = getLuminance(textRgb.r, textRgb.g, textRgb.b);
+            const lumDiff = Math.abs(bgLum - textLum);
+            
+            if (lumDiff > 0.5) score += 10;
+            else if (lumDiff > 0.3) score += 5;
+
+            // Cap at 100
+            score = Math.min(100, score);
+
+            document.getElementById('accessibilityScore').textContent = score;
+
+            // Update status badge
+            const statusBadge = document.querySelector('.wcag-levels .wcag-badge:last-child');
+            if (score >= 80) {
+                statusBadge.textContent = 'Production Ready';
+                statusBadge.className = 'wcag-badge wcag-aaa';
+            } else if (score >= 60) {
+                statusBadge.textContent = 'Needs Improvement';
+                statusBadge.className = 'wcag-badge wcag-aa';
+            } else {
+                statusBadge.textContent = 'Critical Issues';
+                statusBadge.className = 'wcag-badge wcag-fail';
+            }
+        }
+
+        function exportResults() {
+            const report = {
+                timestamp: new Date().toISOString(),
+                colors: {
+                    background: currentBgColor,
+                    text: currentTextColor
+                },
+                results: {
+                    contrastRatio: analysisResults.contrastRatio?.toFixed(2) + ':1',
+                    wcagAA: analysisResults.wcagAA ? 'PASS' : 'FAIL',
+                    wcagAAA: analysisResults.wcagAAA ? 'PASS' : 'FAIL',
+                    largeText: analysisResults.largeText ? 'PASS' : 'FAIL'
+                },
+                colorBlindnessSimulation: {
+                    protanopia: simulateColorBlindness(currentTextColor, 'protanopia'),
+                    deuteranopia: simulateColorBlindness(currentTextColor, 'deuteranopia'),
+                    tritanopia: simulateColorBlindness(currentTextColor, 'tritanopia'),
+                    achromatopsia: simulateColorBlindness(currentTextColor, 'achromatopsia')
+                },
+                accessibilityScore: document.getElementById('accessibilityScore').textContent
+            };
+
+            const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `accessibility_report_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            // Show success feedback
+            const button = event.target;
+            const originalText = button.textContent;
+            button.textContent = 'Exported!';
+            button.style.background = 'var(--accent)';
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.style.background = '';
+            }, 2000);
+        }
+
+        // Initialize accessibility shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case 'i':
+                        e.preventDefault();
+                        // Invert colors
+                        const bgRgb = hexToRgb(currentBgColor);
+                        const textRgb = hexToRgb(currentTextColor);
+                        currentBgColor = `#${(255 - bgRgb.r).toString(16).padStart(2, '0')}${(255 - bgRgb.g).toString(16).padStart(2, '0')}${(255 - bgRgb.b).toString(16).padStart(2, '0')}`;
+                        currentTextColor = `#${(255 - textRgb.r).toString(16).padStart(2, '0')}${(255 - textRgb.g).toString(16).padStart(2, '0')}${(255 - textRgb.b).toString(16).padStart(2, '0')}`;
+                        document.getElementById('bgColor').value = currentBgColor;
+                        document.getElementById('textColor').value = currentTextColor;
+                        document.getElementById('bgColorCode').value = currentBgColor;
+                        document.getElementById('textColorCode').value = currentTextColor;
+                        updateAnalysis();
+                        break;
+                    case 's':
+                        e.preventDefault();
+                        exportResults();
+                        break;
+                }
+            }
+        });
+
+        // Add smooth transitions and animations
+        function addLoadingEffect(element) {
+            element.classList.add('loading');
+            setTimeout(() => {
+                element.classList.remove('loading');
+                element.classList.add('fade-in');
+            }, 300);
+        }
+
+        // Performance optimization: debounce updates
+        let updateTimeout;
+        function debouncedUpdate() {
+            clearTimeout(updateTimeout);
+            updateTimeout = setTimeout(updateAnalysis, 150);
+        }
+
+        // Replace immediate update calls with debounced version for input events
+        document.getElementById('bgColorCode').removeEventListener('input', function(e) {
+            if (isValidHexColor(e.target.value)) {
+                currentBgColor = e.target.value;
+                document.getElementById('bgColor').value = currentBgColor;
+                updateAnalysis();
+            }
+        });
+
+        document.getElementById('textColorCode').removeEventListener('input', function(e) {
+            if (isValidHexColor(e.target.value)) {
+                currentTextColor = e.target.value;
+                document.getElementById('textColor').value = currentTextColor;
+                updateAnalysis();
+            }
+        });
+
+        document.getElementById('bgColorCode').addEventListener('input', function(e) {
+            if (isValidHexColor(e.target.value)) {
+                currentBgColor = e.target.value;
+                document.getElementById('bgColor').value = currentBgColor;
+                debouncedUpdate();
+            }
+        });
+
+        document.getElementById('textColorCode').addEventListener('input', function(e) {
+            if (isValidHexColor(e.target.value)) {
+                currentTextColor = e.target.value;
+                document.getElementById('textColor').value = currentTextColor;
+                debouncedUpdate();
+            }
+        });
+    </script>
+</body>
+</html>
